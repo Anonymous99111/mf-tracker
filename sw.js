@@ -2,7 +2,7 @@
 // Your P&L data is never cached here: it comes live from Google Sheets,
 // and the page itself keeps the last synced copy for offline viewing.
 
-const CACHE = 'mf-pnl-v5';
+const CACHE = 'mf-pnl-v6';
 const CORE = [
   './',
   './index.html',
@@ -60,7 +60,7 @@ async function networkFirst(req) {
   const cache = await caches.open(CACHE);
   try {
     const res = await Promise.race([
-      fetch(req),
+      fetch(req, { cache: 'no-cache' }),   // always ask GitHub for the newest file
       new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
     ]);
     if (res && res.ok) cache.put(req, res.clone());
@@ -84,3 +84,5 @@ async function cacheFirst(req) {
     return Response.error();
   }
 }
+
+  
